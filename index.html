@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mitch and Mason Fitness</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="A shared home strength-training tracker and daily meal schedule for two people. Log 3×5 dumbbell sets with a rest timer and suggested weight increases, walks, water, sleep and body weight, and see each day's meals with times, portions for each person and simple cooking steps. Mobile-first gym logbook with a profile switcher, graphs and data export.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical gym logbook, calm and quick to use with sweaty hands.
+   IDEA: the chalked whiteboard in a home gym plus a training logbook.
+   PICTURE: the working log itself — today's sets as big tappable rows.
+   COLOUR and TYPE: ink top bar, white pages; Mitch blue, Mason orange as the active colour; Barlow Condensed for figures.
+   LAYOUT: one column, top bar with profile switch, bottom tab bar, rest timer docked above it. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f3f0,#0f1110);--card:light-dark(#fff,#191c1b);--ink:light-dark(#141615,#eceeea);--mute:light-dark(#5b615d,#9ba39e);--line:light-dark(#e1e2dd,#2b2f2d);--soft:light-dark(#f0f1ee,#222624);--bar:#141615;--mitch:light-dark(#1d5bc4,#6fa3ff);--mason:light-dark(#c9620a,#ffa24d);--me:var(--mitch);--warn:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-who=mason]{--me:var(--mason)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;width:100%}
+:focus-visible{outline:3px solid var(--me);outline-offset:2px}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-who="mitch">
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bar);color:#f2f2ee;padding:10px max(4vw,14px);display:flex;align-items:center;gap:10px}
+header h1{font-size:22px;flex:1;letter-spacing:.2px}
+.who{display:flex;background:#2a2d2b;border-radius:12px;padding:3px}
+.who button{border:0;background:none;color:#cfd2cd;padding:8px 14px;border-radius:9px;min-height:40px;font-weight:600}
+.who button.on[data-v=mitch]{background:#6fa3ff;color:#0b1a33}.who button.on[data-v=mason]{background:#ffa24d;color:#2b1500}
+.gear{border:0;background:none;color:#f2f2ee;width:44px;height:44px;border-radius:10px;display:grid;place-items:center}
+#note{background:var(--soft);color:var(--mute);font-size:14px;padding:6px max(4vw,14px)}#note:empty{display:none}
+main{max-width:760px;margin:0 auto;padding:14px max(4vw,12px) 24px;display:grid;gap:14px}
+</style>
+<header><h1>Mitch &amp; Mason</h1>
+<div class="who" role="group" aria-label="Profile"><button data-act="who" data-v="mitch">Mitch</button><button data-act="who" data-v="mason">Mason</button></div>
+<button class="gear" data-act="tab" data-v="set" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+<div id="note">Loading your data…</div>
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{font-size:26px;margin-bottom:6px}.card h3{font-size:21px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.btn,.primary,.ghost{border:1px solid var(--line);background:var(--soft);border-radius:12px;min-height:44px;padding:8px 14px;font-weight:600;cursor:pointer}
+.primary{background:var(--me);border-color:var(--me);color:light-dark(#fff,#111);width:100%;font-size:18px}
+.ghost{background:none}.danger{color:var(--warn)}
+.link{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;cursor:pointer;text-align:left}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:3px;overflow-x:auto}
+.seg button{flex:1 0 auto;border:0;background:none;border-radius:9px;min-height:40px;padding:6px 12px;font-weight:600;color:var(--mute);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.daynav{display:flex;align-items:center;gap:8px}.daynav .big{font-size:28px;flex:1}
+.daynav button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:20px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--mute)}
+.tag.me{background:var(--me);color:light-dark(#fff,#111)}
+.bar{margin:8px 0}.bl{display:flex;justify-content:space-between;font-size:14px}.bl b{white-space:nowrap}
+.bt{height:10px;background:var(--soft);border-radius:6px;overflow:hidden}.bt i{display:block;height:100%;background:var(--me);border-radius:6px}
+.bt i.over{background:var(--warn)}
+.list{display:grid;gap:0}.li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.x{border:0;background:none;width:40px;height:40px;border-radius:10px;color:var(--mute);font-size:20px;cursor:pointer}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.week div{background:var(--soft);border-radius:10px;padding:6px 2px;font-size:13px}.week b{display:block;font-family:"Barlow Condensed";font-size:20px}
+.week .today{outline:2px solid var(--me)}.week .ok{background:var(--me);color:light-dark(#fff,#111)}
+.pick{display:flex;gap:6px}.pick button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.pick button.on{background:var(--me);border-color:var(--me);color:light-dark(#fff,#111)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;min-height:40px;padding:4px 14px;font-weight:600}
+.chips button.on{background:var(--me);border-color:var(--me);color:light-dark(#fff,#111)}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.callout{border-left:4px solid var(--me);background:var(--soft);padding:10px 12px;border-radius:0 10px 10px 0;font-size:15px}
+</style>
+<style>
+.exh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.set{display:grid;grid-template-columns:34px minmax(0,1fr) auto 56px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.sl{font-family:"Barlow Condensed";font-size:22px;text-align:center;color:var(--mute)}
+.warm .sl{font-size:16px}
+.kg{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:14px}.kg input{max-width:96px;text-align:right;font-weight:600;font-size:18px}
+.rep{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.rep button{width:40px;height:44px;border:0;background:var(--soft);font-size:20px}.rep b{width:34px;text-align:center;font-family:"Barlow Condensed";font-size:22px}
+.tick{width:56px;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:22px;color:var(--mute);cursor:pointer}
+.done .tick{background:var(--me);border-color:var(--me);color:light-dark(#fff,#111)}
+.done .kg input,.done .rep b{color:var(--mute)}
+.pr{font-size:12px;font-weight:700;color:var(--me);margin-left:4px}
+.chart{position:relative;padding:4px 0}.chart svg{width:100%;height:150px;display:block;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 25%;border-radius:8px}
+.cy,.cx{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.hbar{display:grid;grid-template-columns:64px minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.meal{padding:0}.meal summary{display:flex;gap:14px;align-items:center;padding:14px 16px;cursor:pointer;list-style:none}.meal summary::-webkit-details-marker{display:none}
+.mt{font-family:"Barlow Condensed";font-size:30px;font-weight:700;color:var(--me);min-width:70px;font-variant-numeric:tabular-nums}.ml{display:block;font-size:14px;color:var(--mute)}.meal summary b{font-size:19px;line-height:1.2}
+.meal[open] summary{border-bottom:1px solid var(--line)}.mb{padding:4px 16px 16px}.mb h3{font-size:19px;margin:14px 0 4px}.mb ol{padding-left:22px;margin:0}.serve{display:grid;gap:10px}.serve p{margin:4px 0 0}.steps li{margin:6px 0}
+.it td small{display:block;color:var(--mute);font-size:12px}.it th:not(:first-child){text-align:right}
+.plan{display:grid;gap:10px}.plan .pd{display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr));gap:6px;align-items:center}
+@media(max-width:600px){.plan .pd{grid-template-columns:1fr}.plan .pd b{padding-top:6px}.set{grid-template-columns:28px minmax(0,1fr) auto 52px;gap:6px}.kg input{max-width:80px}}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+</style>
+<main id="app"></main>
+<style>
+#rest{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:6;background:var(--me);color:light-dark(#fff,#111);display:flex;align-items:center;gap:10px;padding:8px max(4vw,14px)}
+#rest[hidden]{display:none}#rest .big{font-size:34px;flex:1;font-variant-numeric:tabular-nums}
+#rest button{border:2px solid currentColor;background:none;color:inherit;border-radius:10px;min-height:44px;padding:4px 12px;font-weight:700}
+body.out nav,body.out .who,body.out .gear{display:none}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+body[data-who=mason] nav [data-v=meals]{display:none}
+nav button{flex:1;border:0;background:none;min-height:64px;font-weight:600;font-size:14px;color:var(--mute);display:grid;place-items:center;gap:2px;padding:6px 0}
+nav button svg{width:22px;height:22px}nav button.on{color:var(--me)}
+#sheet{position:fixed;inset:0;z-index:9;background:#0008;display:grid;align-items:end}#sheet[hidden]{display:none}
+#sheet>div{background:var(--card);border-radius:18px 18px 0 0;padding:20px max(5vw,18px) calc(24px + env(safe-area-inset-bottom));max-width:760px;width:100%;margin:0 auto}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));background:var(--bar);color:#fff;padding:10px 16px;border-radius:12px;z-index:10;font-weight:600;max-width:90vw}#toast[hidden]{display:none}
+</style>
+<div id="rest" hidden><span>Rest</span><span class="big" id="restT">3:00</span><button data-act="rest30">+30s</button><button data-act="restskip">Skip</button></div>
+<nav>
+<button data-act="tab" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Today</button>
+<button data-act="tab" data-v="train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></svg>Train</button>
+<button data-act="tab" data-v="meals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="7"/><path d="M12 6V3M9 13h6"/></svg>Meals</button>
+<button data-act="tab" data-v="prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M5 16l5-5 4 3 6-7"/></svg>Progress</button>
+</nav>
+<div id="sheet" hidden><div id="sheetIn"></div></div>
+<div id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addD=(s,n)=>{const x=pd(s);x.setDate(x.getDate()+n);return ds(x)};
+const today=()=>ds(new Date());
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const wd=s=>(pd(s).getDay()+6)%7;
+const monday=s=>addD(s,-wd(s));
+const sd=s=>{const d=pd(s);return d.getDate()+' '+MON[d.getMonth()]};
+const ld=s=>DAYS[wd(s)]+' '+sd(s);
+const num=v=>{if(v===''||v==null)return null;const n=parseFloat(v);return isFinite(n)?n:null};
+const fmt=n=>n==null||!isFinite(n)?'–':String(Math.round(n*10)/10);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const clone=o=>o==null?o:JSON.parse(JSON.stringify(o));
+const key=s=>String(s||'').trim().toLowerCase();
+const MEALS=['Breakfast','Lunch','Dinner','Snacks'];
+
+const LIB={
+'Dumbbell bench press':'Lie on the bench, feet flat on the floor. Start with the dumbbells above your chest, wrists straight. Lower under control until they are level with your chest, elbows roughly 45° from your body. Press back up. Keep your back and shoulders on the bench throughout.',
+'Supported dumbbell rows':'Put one hand and the same-side knee on the bench, back flat. Let the dumbbell hang, then pull it towards your hip, squeezing your shoulder blade back. Lower slowly. Do all reps on one side, then the other; log the weight per arm.',
+'Seated shoulder press':'Set the bench upright and sit with your back supported. Start with the dumbbells at shoulder height, palms forward. Press overhead without arching your lower back, then lower back to shoulder height.',
+'Seated hammer curls':'Sit tall, arms by your sides, palms facing each other. Curl the dumbbells up keeping your elbows still, then lower all the way under control. No swinging.',
+'Close-grip dumbbell press':'Lie on the bench holding the dumbbells touching each other, palms facing in. Lower to your chest keeping elbows tucked close to your sides, then press up. This works the triceps more than the bench press.',
+'Seated dumbbell shrugs':'Sit tall with the dumbbells at your sides. Lift your shoulders straight up towards your ears, pause for a second, then lower slowly. Do not roll the shoulders.',
+'Seated bicep curls':'Sit tall, palms facing forward. Curl the dumbbells up keeping your elbows by your sides, then lower all the way down. No swinging.'};
+
+const DEF={
+profiles:{mitch:{age:38,height:186.7,startWeight:152.4},mason:{age:15,height:182.2}},
+prog:{sets:3,reps:5,rest:180,warm:true,maxDb:32,inc:{mitch:null,mason:null},flip:false,walk:[5,10,5,10,5,15,0],
+ A:['Dumbbell bench press','Supported dumbbell rows','Seated shoulder press','Seated hammer curls'],
+ B:['Close-grip dumbbell press','Supported dumbbell rows','Seated dumbbell shrugs','Seated bicep curls']},
+meals:{times:{B:'07:30',S1:'10:30',L:'12:30',S2:'15:30',D:'18:30'}}};
+const PLAN={"B": {"Mon": ["Eggs, beans and toast", [["Eggs", "5"], ["Baked beans", "1 tin"], ["Wholemeal bread", "4 slices"]], ["Boil the eggs for 7 minutes, or poach for 3–4 minutes.", "Heat the beans in a pan for 4–5 minutes, stirring.", "Toast the bread."], ["3 eggs, ½ tin of beans, 2 slices of toast", "2 eggs, ½ tin of beans, 2 slices of toast"]], "Tue": ["Bacon, eggs and toast", [["Smoked back bacon", "5 rashers (½ pack)"], ["Eggs", "5"], ["Wholemeal bread", "3 slices"], ["Olive oil", "1 tsp"]], ["Grill the bacon for 3–4 minutes each side.", "Fry the eggs in the oil on a medium heat for 3–4 minutes.", "Toast the bread."], ["3 rashers, 3 eggs, 1 slice of toast", "2 rashers, 2 eggs, 2 slices of toast"]], "Wed": ["Yoghurt, banana and granola", [["Natural yoghurt", "2½ mugs (about ⅔ of a tub)"], ["Bananas", "2"], ["Granola", "2 handfuls"]], ["Spoon the yoghurt into bowls.", "Slice a banana over each and sprinkle with granola."], ["1½ mugs of yoghurt, 1 banana, 1 handful of granola", "1 mug of yoghurt, 1 banana, 1 handful of granola"]], "Thu": ["Cheese omelette and toast", [["Eggs", "7"], ["Mature cheddar", "2 matchbox-size pieces"], ["Semi-skimmed milk", "6 tbsp"], ["Olive oil", "2 tsp"], ["Wholemeal bread", "3 slices"]], ["Grate the cheese. Make one omelette at a time: whisk the eggs with half the milk.", "Heat 1 tsp oil in a frying pan on a medium heat, pour in the eggs and cook 2–3 minutes, pulling the edges in.", "Add the cheese, fold over and cook 1 more minute.", "Toast the bread."], ["4-egg omelette, 1 slice of toast", "3-egg omelette, 2 slices of toast"]], "Fri": ["Scrambled eggs and beans", [["Eggs", "5"], ["Semi-skimmed milk", "4 tbsp"], ["Olive oil", "2 tsp"], ["Baked beans", "1 tin"], ["Wholemeal bread", "3 slices"]], ["Heat the beans in a pan for 4–5 minutes.", "Whisk the eggs with the milk. Cook in the oil on a low heat, stirring, for 2–3 minutes until just set.", "Toast the bread."], ["3 eggs, ½ tin of beans, 1 slice of toast", "2 eggs, ½ tin of beans, 2 slices of toast"]], "Sat": ["Bacon, eggs and beans", [["Smoked back bacon", "5 rashers (½ pack)"], ["Eggs", "4"], ["Baked beans", "1 tin"], ["Olive oil", "1 tsp"], ["Wholemeal bread", "1 slices"]], ["Grill the bacon for 3–4 minutes each side.", "Heat the beans for 4–5 minutes.", "Fry the eggs in the oil for 3–4 minutes.", "Toast the bread."], ["3 rashers, 2 eggs, ½ tin of beans", "2 rashers, 2 eggs, ½ tin of beans, 1 slice of toast"]], "Sun": ["Eggs and toast", [["Eggs", "5"], ["Wholemeal bread", "5 slices"]], ["Boil the eggs for 7 minutes, or poach for 3–4 minutes.", "Toast the bread."], ["3 eggs, 3 slices of toast", "2 eggs, 2 slices of toast"]]}, "S1": {"Mon": ["Yoghurt and fruit", [["Natural yoghurt", "2 mugs (½ a tub)"], ["Frozen summer fruits", "1 mug"]], ["Defrost the fruit in the microwave for 1 minute, or leave it in the fridge overnight.", "Stir into the yoghurt."], ["1½ mugs of yoghurt, ½ mug of fruit", "½ mug of yoghurt, ½ mug of fruit"]], "Tue": ["Yoghurt and fruit", [["Natural yoghurt", "2 mugs (½ a tub)"], ["Frozen summer fruits", "1 mug"]], ["Defrost the fruit in the microwave for 1 minute, or leave it in the fridge overnight.", "Stir into the yoghurt."], ["1½ mugs of yoghurt, ½ mug of fruit", "½ mug of yoghurt, ½ mug of fruit"]], "Wed": ["Yoghurt and fruit", [["Natural yoghurt", "2 mugs (½ a tub)"], ["Frozen summer fruits", "1 mug"]], ["Defrost the fruit in the microwave for 1 minute, or leave it in the fridge overnight.", "Stir into the yoghurt."], ["1½ mugs of yoghurt, ½ mug of fruit", "½ mug of yoghurt, ½ mug of fruit"]], "Thu": ["Yoghurt and fruit", [["Natural yoghurt", "2 mugs (½ a tub)"], ["Frozen summer fruits", "1 mug"]], ["Defrost the fruit in the microwave for 1 minute, or leave it in the fridge overnight.", "Stir into the yoghurt."], ["1½ mugs of yoghurt, ½ mug of fruit", "½ mug of yoghurt, ½ mug of fruit"]], "Fri": ["Yoghurt and fruit", [["Natural yoghurt", "2 mugs (½ a tub)"], ["Frozen summer fruits", "1 mug"]], ["Defrost the fruit in the microwave for 1 minute, or leave it in the fridge overnight.", "Stir into the yoghurt."], ["1½ mugs of yoghurt, ½ mug of fruit", "½ mug of yoghurt, ½ mug of fruit"]], "Sat": ["Yoghurt and fruit", [["Natural yoghurt", "2 mugs (½ a tub)"], ["Frozen summer fruits", "1 mug"]], ["Defrost the fruit in the microwave for 1 minute, or leave it in the fridge overnight.", "Stir into the yoghurt."], ["1½ mugs of yoghurt, ½ mug of fruit", "½ mug of yoghurt, ½ mug of fruit"]], "Sun": ["Yoghurt and fruit", [["Natural yoghurt", "2 mugs (½ a tub)"], ["Frozen summer fruits", "1 mug"]], ["Defrost the fruit in the microwave for 1 minute, or leave it in the fridge overnight.", "Stir into the yoghurt."], ["1½ mugs of yoghurt, ½ mug of fruit", "½ mug of yoghurt, ½ mug of fruit"]]}, "L": {"Mon": ["Chicken wraps", [["Chicken breast", "⅓ of a 1 kg pack"], ["Wholemeal wraps", "4"], ["Little Gem lettuce", "½ lettuce"], ["Cucumber", "¼ cucumber"], ["Mayonnaise", "2 tsp"], ["Olive oil", "2 tsp"]], ["Slice the chicken into strips. Fry in the oil on a medium-high heat for 6–8 minutes until white all the way through.", "Shred the lettuce and slice the cucumber.", "Spread a little mayonnaise on each wrap, add chicken and salad, and roll up."], ["2 wraps with a bit over half the chicken", "2 wraps with the rest of the chicken"]], "Tue": ["Tuna sandwich", [["Tuna", "2½ tins"], ["Mayonnaise", "2 tbsp"], ["Wholemeal bread", "4 slices"], ["Little Gem lettuce", "4 leaves"], ["Cucumber", "5 cm piece"], ["Semi-skimmed milk", "2 mugs"]], ["Drain the tuna and mix with the mayonnaise.", "Make the sandwiches with lettuce and sliced cucumber.", "Pour a mug of milk each."], ["Sandwich with 1½ tins of tuna (pile it in or eat the extra on the side), 1 mug of milk", "Sandwich with 1 tin of tuna, 1 mug of milk"]], "Wed": ["Chicken and rice", [["Chicken breast", "½ of a 1 kg pack"], ["Rice", "1 mug (dry)"], ["Frozen mixed vegetables", "3 handfuls"], ["Olive oil", "2 tsp"]], ["Rinse the rice and simmer in plenty of water for 12–15 minutes, then drain.", "Dice the chicken and fry in the oil for 8–10 minutes until cooked through.", "Microwave or boil the veg for 4–5 minutes."], ["A bit over half the chicken, a third of the rice, 2 handfuls of veg", "The rest of the chicken and rice, 1 handful of veg"]], "Thu": ["Ham and cheese sandwich", [["Cooked ham", "just over ½ pack"], ["Mature cheddar", "2 matchbox-size pieces"], ["Wholemeal bread", "4 slices"], ["Mayonnaise", "2 tsp"], ["Little Gem lettuce", "4 leaves"], ["Semi-skimmed milk", "2 mugs"]], ["Slice the cheese.", "Make the sandwiches with ham, cheese, a little mayonnaise and lettuce.", "Pour a mug of milk each."], ["Sandwich with ⅓ pack of ham and a matchbox-size piece of cheese, 1 mug of milk", "Sandwich with ¼ pack of ham and a matchbox-size piece of cheese, 1 mug of milk"]], "Fri": ["Tuna jacket potato", [["Potatoes", "5 medium"], ["Tuna", "2½ tins"], ["Mayonnaise", "4 tsp"], ["Mature cheddar", "2 matchbox-size pieces"], ["Little Gem lettuce", "4 leaves"], ["Cucumber", "5 cm piece"]], ["Prick the potatoes and microwave for 12–15 minutes, turning halfway, until soft. For crispy skins, finish 10 minutes in the oven at 200°C.", "Drain the tuna and mix with the mayonnaise. Grate the cheese.", "Split the potatoes and fill with tuna and cheese. Serve with salad."], ["2 potatoes, 1½ tins of tuna, half the cheese, salad", "2 potatoes (the spare one too if hungry), 1 tin of tuna, half the cheese, salad"]], "Sat": ["Chicken wraps", [["Chicken breast", "⅓ of a 1 kg pack"], ["Wholemeal wraps", "4"], ["Little Gem lettuce", "½ lettuce"], ["Cucumber", "¼ cucumber"], ["Mayonnaise", "2 tsp"], ["Olive oil", "2 tsp"]], ["Slice the chicken into strips. Fry in the oil on a medium-high heat for 6–8 minutes until white all the way through.", "Shred the lettuce and slice the cucumber.", "Spread a little mayonnaise on each wrap, add chicken and salad, and roll up."], ["2 wraps with a bit over half the chicken", "2 wraps with the rest of the chicken"]], "Sun": ["Chicken sandwich", [["Chicken breast", "⅓ of a 1 kg pack"], ["Wholemeal bread", "4 slices"], ["Mayonnaise", "2 tsp"], ["Little Gem lettuce", "4 leaves"], ["Cucumber", "5 cm piece"], ["Olive oil", "2 tsp"], ["Semi-skimmed milk", "2 mugs"]], ["Slice the chicken thinly and fry in the oil for 6–8 minutes until cooked through.", "Make the sandwiches with mayonnaise, lettuce and cucumber.", "Pour a mug of milk each."], ["Sandwich with half the chicken, 1 mug of milk", "Sandwich with half the chicken, 1 mug of milk"]]}, "S2": {"Mon": ["Apple and nuts", [["Apples", "2"], ["Nut mix", "2 small handfuls"]], ["Nothing to cook."], ["1 apple, 1 small handful of nuts", "1 apple, 1 small handful of nuts"]], "Tue": ["Apple and nuts", [["Apples", "2"], ["Nut mix", "2 small handfuls"]], ["Nothing to cook."], ["1 apple, 1 small handful of nuts", "1 apple, 1 small handful of nuts"]], "Wed": ["Apple and nuts", [["Apples", "2"], ["Nut mix", "2 small handfuls"]], ["Nothing to cook."], ["1 apple, 1 small handful of nuts", "1 apple, 1 small handful of nuts"]], "Thu": ["Apple and nuts", [["Apples", "2"], ["Nut mix", "2 small handfuls"]], ["Nothing to cook."], ["1 apple, 1 small handful of nuts", "1 apple, 1 small handful of nuts"]], "Fri": ["Apple and nuts", [["Apples", "2"], ["Nut mix", "2 small handfuls"]], ["Nothing to cook."], ["1 apple, 1 small handful of nuts", "1 apple, 1 small handful of nuts"]], "Sat": ["Apple and nuts", [["Apples", "2"], ["Nut mix", "2 small handfuls"]], ["Nothing to cook."], ["1 apple, 1 small handful of nuts", "1 apple, 1 small handful of nuts"]], "Sun": ["Apple and nuts", [["Apples", "2"], ["Nut mix", "2 small handfuls"]], ["Nothing to cook."], ["1 apple, 1 small handful of nuts", "1 apple, 1 small handful of nuts"]]}, "D": {"Mon": ["Chicken, potatoes and veg", [["Chicken breast", "½ of a 1 kg pack"], ["Potatoes", "5 medium"], ["Frozen mixed vegetables", "4 handfuls"], ["Olive oil", "3 tsp"]], ["Heat the oven to 200°C. Cut the potatoes into chunks, toss in 2 tsp oil and roast for 35–40 minutes.", "After 15 minutes, rub the chicken with the last tsp of oil and roast it for 20–25 minutes until there is no pink in the middle.", "Boil or microwave the veg for 4–5 minutes."], ["A bit over half the chicken, 2 potatoes, 2 handfuls of veg", "The rest of the chicken, 2 potatoes (the spare one too if hungry), 2 handfuls of veg"]], "Tue": ["Spaghetti bolognese", [["5% beef mince", "1 pack"], ["Wholewheat spaghetti", "just under ½ pack"], ["Chopped tomatoes", "1 tin"], ["Onion", "1"], ["Mushrooms", "⅓ pack"], ["Mixed pepper", "1"], ["Mature cheddar", "1 matchbox-size piece"], ["Olive oil", "2 tsp"]], ["Chop the onion, mushrooms and pepper. Soften in the oil for 5 minutes.", "Add the mince and brown for 5–6 minutes, breaking it up.", "Add the tomatoes and simmer for 15 minutes.", "Meanwhile boil the spaghetti for 10–12 minutes and drain. Grate the cheese."], ["A bundle of spaghetti as thick as a £1 coin, just over half the sauce, a sprinkle of cheese", "The rest of the sauce and spaghetti, a sprinkle of cheese"]], "Wed": ["Beef burgers and wedges", [["5% beef mince", "1 pack"], ["Brioche burger buns", "3"], ["Potatoes", "4 medium"], ["Mature cheddar", "4 thin slices"], ["Onion", "½"], ["Little Gem lettuce", "4 leaves"], ["Mayonnaise", "2 tsp"], ["Olive oil", "2 tsp"]], ["Heat the oven to 200°C. Cut the potatoes into wedges, toss in the oil and bake for 30–35 minutes, turning once.", "Shape the mince into 4 equal burgers. Grill for 5–6 minutes each side until no pink remains.", "Add a slice of cheese to each for the last minute.", "Serve in the buns with lettuce, sliced onion and mayonnaise."], ["2 burgers in 1 bun, 1½ potatoes of wedges", "2 burgers in 1 or 2 buns, the rest of the wedges"]], "Thu": ["Chicken curry and rice", [["Chicken breast", "½ of a 1 kg pack"], ["Madras curry sauce", "½ jar"], ["Onion", "1"], ["Mixed pepper", "1"], ["Frozen mixed vegetables", "2 handfuls"], ["Rice", "1 mug (dry)"], ["Olive oil", "2 tsp"]], ["Dice the chicken, onion and pepper. Fry in the oil for 6–8 minutes.", "Add the curry sauce and veg. Simmer for 10–12 minutes until the chicken is cooked through.", "Meanwhile simmer the rice for 12–15 minutes and drain."], ["A bit over half the curry, a third of the rice", "The rest of the curry and rice"]], "Fri": ["Salmon, potatoes and broccoli", [["Salmon fillets", "1½ packs"], ["Potatoes", "5 medium"], ["Broccoli", "1 head"], ["Frozen mixed vegetables", "2 handfuls"], ["Olive oil", "2 tsp"]], ["Cut the potatoes into chunks and boil for 15–20 minutes until soft. Drain.", "Brush the frozen salmon with the oil and bake at 200°C for 20–25 minutes until it flakes.", "Cut the broccoli into florets. Boil with the veg for 4–5 minutes."], ["1 pack of salmon, 2 potatoes, half the broccoli and veg", "½ pack of salmon, 2–3 potatoes, half the broccoli and veg"]], "Sat": ["Chicken fajitas", [["Chicken breast", "½ of a 1 kg pack"], ["Wholemeal wraps", "4"], ["Mixed peppers", "2"], ["Onion", "1"], ["Fajita seasoning", "1 packet"], ["Mature cheddar", "1 matchbox-size piece"], ["Natural yoghurt", "3 tbsp"], ["Olive oil", "2 tsp"]], ["Slice the chicken, peppers and onion into strips.", "Fry in the oil on a high heat for 8–10 minutes until the chicken is cooked through.", "Stir in the seasoning with a splash of water and cook for 1 minute.", "Warm the wraps. Fill with the chicken, grated cheese and a spoon of yoghurt."], ["2 wraps with a bit over half the filling", "2 wraps with the rest (a third wrap with salad if hungry)"]], "Sun": ["Steak dinner", [["Thin-cut beef steaks", "1¼ packs"], ["Potatoes", "4 medium"], ["Broccoli", "½ head"], ["Frozen mixed vegetables", "3 handfuls"], ["Mushrooms", "½ pack"], ["Olive oil", "4 tsp"]], ["Heat the oven to 200°C. Cut the potatoes into chunks, toss in 2 tsp oil and roast for 40 minutes.", "Slice the mushrooms and fry in 1 tsp oil for 5 minutes. Set aside.", "Fry the steaks in the last tsp of oil on a high heat, 1–2 minutes each side. Rest for 2 minutes.", "Boil the broccoli and veg for 4–5 minutes."], ["¾ pack of steak, 2 potatoes, half the mushrooms, broccoli and veg", "½ pack of steak, 2 potatoes, half the mushrooms, broccoli and veg"]]}};
+const TYPE={S:'Strength',R:'Recovery',C:'Cardio',X:'Rest'},SCHED=['S','R','S','R','S','C','X'];
+
+const COLLS=['cfg','sessions','cardio','daily','body'];
+const S={who:'mitch',tab:'today',fsub:'diary',psub:'strength',day:today(),cfg:{},sessions:{},cardio:{},daily:{},body:{},ready:false,mode:'',wk:{},open:null,recipe:null,confirm:null,exp:null,exEx:null};
+try{const u=JSON.parse(localStorage.getItem('mm-ui')||'{}');if(u.who)S.who=u.who;if(u.tab)S.tab=u.tab==='food'?'meals':u.tab==='shop'?'today':u.tab}catch(e){}
+try{if(!localStorage.getItem('mm-v2')){localStorage.setItem('mm-v2','1');if(S.who==='mitch')S.tab='meals'}}catch(e){}
+const saveUI=()=>{try{localStorage.setItem('mm-ui',JSON.stringify({who:S.who,tab:S.tab}))}catch(e){}};
+const cfg=id=>Object.assign(clone(DEF[id]),clone(S.cfg[id]||{}));
+
+/* storage */
+const SB_URL='https://zagbhbpvfgregofynzqn.supabase.co',SB_KEY='sb_publishable_xXnus5B1C4exfjAzdTcwKg_ChLGa9CQ';
+let sb=null,me=null,chan=null;const chain={},pend={},ptm={};
+function saveLocal(){try{const o={};COLLS.forEach(c=>o[c]=S[c]);localStorage.setItem('mm-data',JSON.stringify(o))}catch(e){}}
+function put(c,id,obj){if(!S.ready){toast('Still loading — try again in a moment');return false}
+ S[c][id]=obj;
+ if(sb&&me){chain[c+id]=(chain[c+id]||Promise.resolve()).then(()=>sb.from('docs').upsert({owner:me,coll:c,id,data:obj,updated_at:new Date().toISOString()})).then(r=>{if(r&&r.error)throw r.error}).catch(()=>toast('Could not save — check your connection'))}
+ else saveLocal();return true}
+function putLater(c,id,obj){if(!S.ready){toast('Still loading — try again in a moment');return}
+ S[c][id]=obj;(pend[c]||(pend[c]={}))[id]=obj;clearTimeout(ptm[c+id]);ptm[c+id]=setTimeout(()=>{delete pend[c][id];put(c,id,obj)},500)}
+function flush(){for(const c in pend)for(const id in pend[c]){clearTimeout(ptm[c+id]);const o=pend[c][id];delete pend[c][id];put(c,id,o)}}
+function del(c,id){delete S[c][id];if(!S.ready)return;if(sb&&me)sb.from('docs').delete().match({owner:me,coll:c,id}).then(r=>{if(r.error)toast('Could not delete')});else saveLocal()}
+const setCfg=(id,o)=>put('cfg',id,o);
+function goLocal(){try{const o=JSON.parse(localStorage.getItem('mm-data')||'{}');COLLS.forEach(c=>S[c]=o[c]||{})}catch(e){}
+ S.mode='local';S.ready=true;note('Saving on this device only — the online database could not be reached.');render()}
+function note(t){$('#note').textContent=t}
+async function loadAll(){const o={};COLLS.forEach(c=>o[c]={});
+ for(let from=0;;from+=1000){const{data,error}=await sb.from('docs').select('coll,id,data').order('coll').order('id').range(from,from+999);if(error)throw error;
+  data.forEach(r=>{if(o[r.coll])o[r.coll][r.id]=r.data});if(data.length<1000)break}
+ COLLS.forEach(c=>{S[c]=Object.assign(o[c],pend[c]||{})})}
+async function startData(){S.auth='in';S.ready=false;note('Loading your data…');render();
+ try{await loadAll();S.ready=true;S.mode='db';note('')}catch(e){note("Can't reach your data. Check your connection, then reload.");return render()}
+ if(chan)sb.removeChannel(chan);
+ chan=sb.channel('docs-'+me).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'owner=eq.'+me},p=>{
+  if(p.eventType==='DELETE'){const r=p.old||{};if(r.coll&&S[r.coll])delete S[r.coll][r.id]}
+  else{const r=p.new;if(r&&S[r.coll]&&!(pend[r.coll]&&pend[r.coll][r.id]))S[r.coll][r.id]=r.data}soft()}).subscribe();
+ render()}
+const boot=async()=>{
+ if(!window.supabase||!supabase.createClient){goLocal();return}
+ sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+ const{data}=await sb.auth.getSession();
+ if(data&&data.session){me=data.session.user.id;startData()}else{S.auth='out';note('');render()}
+ sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_OUT'){me=null;S.auth='out';S.ready=false;COLLS.forEach(c=>S[c]={});render()}});
+};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&me&&S.ready)loadAll().then(soft).catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+
+/* helpers */
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
+function soft(){const a=document.activeElement;if(a&&a.closest&&a.closest('#app')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){S.dirty=true;return}render()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(S.dirty){S.dirty=false;soft()}},50));
+function planFor(d){const P=cfg('prog'),i=wd(d),t=SCHED[i];let w=null;
+ if(t==='S'){const wk=Math.floor(Math.round((pd(d)-new Date(2024,0,1))/864e5)/7);const pat=((wk%2===0)!==!!P.flip)?'ABA':'BAB';w=pat[[0,2,4].indexOf(i)]}
+ return{type:t,workout:w,walk:P.walk[i]||0}}
+const sessFor=w=>Object.values(S.sessions).filter(s=>s&&s.who===w).sort((a,b)=>a.date<b.date?-1:1);
+function lastEx(w,ex,before){const ss=sessFor(w).filter(s=>s.date<before).reverse();
+ for(const s of ss){const ws=(s.sets||[]).filter(x=>x.ex===ex&&!x.warm&&x.done&&x.w!=null);if(ws.length)return{date:s.date,sets:ws}}return null}
+function prFor(w,ex,before){const P=cfg('prog');let best=null;
+ sessFor(w).forEach(s=>{if(before&&s.date>=before)return;(s.sets||[]).forEach(x=>{if(x.ex===ex&&!x.warm&&x.done&&x.w!=null&&x.r>=P.reps&&(!best||x.w>best.w))best={w:x.w,date:s.date}})});return best}
+function suggest(w,ex,d){const P=cfg('prog'),L=lastEx(w,ex,d);
+ if(!L)return{w:null,msg:'First time: choose a weight you can lift for 5 clean reps with 1–2 left in the tank.'};
+ const top=Math.max(...L.sets.map(s=>s.w));const ok=L.sets.filter(s=>s.w===top&&s.r>=P.reps).length>=P.sets;const inc=P.inc[w];
+ if(!ok)return{w:top,msg:`Repeat ${fmt(top)} kg and aim for all ${P.sets}×${P.reps}.`};
+ if(!inc)return{w:top,msg:'All sets done last time, so you are ready to go up. Set your weight step in Settings.'};
+ if(top+inc>P.maxDb)return{w:top,msg:`At the ${P.maxDb} kg dumbbell limit. Add a rep to each set instead.`};
+ return{w:top+inc,msg:`Up ${fmt(inc)} kg from last time.`}}
+const step=w=>cfg('prog').inc[w]||0.5;
+const wu=(w,f,who)=>w==null?null:Math.max(0,Math.round(w*f/step(who))*step(who));
+function newSession(w,d,wk){const P=cfg('prog'),sets=[];
+ for(const ex of P[wk]){const g=suggest(w,ex,d);
+  if(P.warm){sets.push({ex,warm:true,w:wu(g.w,.5,w),r:5,done:false});sets.push({ex,warm:true,w:wu(g.w,.75,w),r:3,done:false})}
+  for(let i=0;i<P.sets;i++)sets.push({ex,warm:false,w:g.w,r:P.reps,done:false})}
+ return{who:w,date:d,wk,sets,done:false}}
+const did=(w,d)=>`${w}_${d}`;
+const dget=(w=S.who,d=S.day)=>Object.assign({who:w,date:d,water:0,food:[],plate:{}},clone(S.daily[did(w,d)]||{}));
+const dput=o=>putLater('daily',did(o.who,o.date),o);
+const cardioFor=(w,d)=>Object.values(S.cardio).filter(c=>c&&c.who===w&&(!d||c.date===d));
+const sum=(a,f)=>a.reduce((t,x)=>t+(num(f(x))||0),0);
+function bar(l,v,t,u){const p=t?Math.min(100,v/t*100):0;return`<div class=bar><div class=bl><span>${l}</span><b>${fmt(v)} / ${fmt(t)} ${u}</b></div><div class=bt><i class="${t&&v>t*1.05?'over':''}" style="width:${p}%"></i></div></div>`}
+function line(pts,u){if(pts.length<2)return'<p class=mute>Log at least two entries to see a graph.</p>';
+ const ys=pts.map(p=>p.y);let lo=Math.min(...ys),hi=Math.max(...ys);if(lo===hi){lo-=1;hi+=1}
+ const xy=pts.map((p,i)=>[(i/(pts.length-1)*300).toFixed(1),(120-(p.y-lo)/(hi-lo)*120).toFixed(1)]);
+ return`<div class=chart><div class=cy><span>${fmt(hi)} ${u}</span></div><svg viewBox="-4 -6 308 132" preserveAspectRatio="none" role="img" aria-label="Graph"><polyline fill="none" stroke="var(--me)" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${xy.map(a=>a.join(',')).join(' ')}"/></svg><div class=cy><span>${fmt(lo)} ${u}</span></div><div class=cx><span>${esc(pts[0].label)}</span><span>${esc(pts[pts.length-1].label)}</span></div></div>`}
+const dayNav=()=>`<div class=daynav><button data-act=day data-v=-1 aria-label="Previous day">‹</button><span class=big>${S.day===today()?'Today':esc(ld(S.day))}</span>${S.day!==today()?'<button data-act=day data-v=0 aria-label="Back to today" style="width:auto;padding:0 12px;font-size:15px">Today</button>':''}<button data-act=day data-v=1 aria-label="Next day">›</button></div>`;
+const seg=(act,cur,opts)=>`<div class=seg>${opts.map(([v,l])=>`<button data-act=${act} data-v="${v}" class="${cur===v?'on':''}">${l}</button>`).join('')}</div>`;
+
+/* views */
+function vToday(){const w=S.who,d=S.day,pl=planFor(d),s=S.sessions[did(w,d)],dy=dget();
+ const wk=s?s.wk:pl.workout;const ws=s?s.sets.filter(x=>!x.warm):[];const walked=sum(cardioFor(w,d),c=>c.min);
+ let h=dayNav();
+ h+=`<section class=card><div class="row sp"><h2>${wk?'Strength '+wk:TYPE[pl.type]+' day'}</h2><span class="tag me">${TYPE[pl.type]}</span></div>`;
+ if(wk)h+=`<p class=mute>${s?(s.done?'Finished':'In progress')+` · ${ws.filter(x=>x.done).length} of ${ws.length} working sets`:esc(cfg('prog')[wk].join(' · '))}</p><button class=primary data-act=tab data-v=train>${s?(s.done?'View session':'Continue workout'):'Start workout '+wk}</button>`;
+ h+=`<div class="row sp" style="margin-top:12px"><span>${pl.walk?`Walk: ${pl.walk} min planned`:'Optional walk'}${walked?` · <b>${fmt(walked)} min done</b>`:''}</span><button class=btn data-act=walk>Log ${pl.walk||10}-min walk</button></div></section>`;
+ {const nx=nextSlot(d);h+=`<section class=card><h3>Today's meals</h3><div class=list>${daySlots(d).map(z=>`<div class=li><span class="num mute" style="text-align:left">${esc(z.t)}</span><span style="text-align:right;flex:1">${z.k===nx?'<b>':''}${esc(z.m[0])}${z.k===nx?'</b>':''}</span></div>`).join('')}</div>${w==='mitch'?'<button class=primary data-act=tab data-v=meals style="margin-top:10px">What to cook</button>':''}</section>`}
+ h+=`<section class=card><div class="row sp"><h3>Water</h3><div class=row><button class=btn data-act=water data-v=-1 aria-label="Remove a glass">−</button><span class=big style="font-size:30px">${dy.water}</span><button class=btn data-act=water data-v=1 aria-label="Add a glass">+</button></div></div><p class=mute style="margin:4px 0 0">Glasses of 250 ml · ${fmt(dy.water*.25)} litres</p></section>`;
+ h+=`<section class=card><h3>Check-in</h3><div class=grid2 style="margin-top:8px"><label class=f>Sleep last night (hours)<input type=number inputmode=decimal step=0.25 min=0 max=16 value="${dy.sleep??''}" data-chg=dayf data-k=sleep></label></div>`+
+  [['energy','Energy'],['recovery','Recovery (1 = very sore, 5 = fresh)']].map(([k,l])=>`<p style="margin:12px 0 6px">${l}</p><div class=pick>${[1,2,3,4,5].map(n=>`<button data-act=dayset data-k=${k} data-v=${n} class="${dy[k]===n?'on':''}">${n}</button>`).join('')}</div>`).join('')+`</section>`;
+ const mon=monday(d);
+ h+=`<section class=card><h3>This week</h3><div class=week style="margin-top:8px">${DAYS.map((n,i)=>{const dd=addD(mon,i),p=planFor(dd),ss=S.sessions[did(w,dd)];const ok=(p.type==='S'?ss&&ss.done:cardioFor(w,dd).length>0);
+  return`<div class="${dd===today()?'today':''} ${ok?'ok':''}">${n}<b>${p.workout||(p.type==='X'?'–':p.type==='C'?'W':'R')}</b></div>`}).join('')}</div>
+  <p class=mute style="font-size:14px">Letters are strength workouts, W is a walk day, R a recovery walk. Filled means done.</p>`;
+ const up=[];for(let i=1;up.length<3&&i<15;i++){const dd=addD(d,i),p=planFor(dd);if(p.workout)up.push(`<div class=li><span>${esc(ld(dd))}</span><b>Strength ${p.workout}</b></div>`)}
+ h+=`<h3 style="margin-top:12px">Upcoming</h3><div class=list>${up.join('')}</div></section>`;
+ return h}
+
+function vTrain(){const w=S.who,d=S.day,pl=planFor(d),id=did(w,d),s=S.sessions[id],P=cfg('prog');let h=dayNav();
+ if(w==='mason')h+=`<div class=callout>Train with an adult watching your technique. Every rep should look the same as the first. Stop a set early rather than grinding, and never lift to failure.</div>`;
+ if(!s){const wk=S.wk[d]||pl.workout||'A';
+  h+=`<section class=card><h2>${pl.workout?'Strength '+pl.workout:TYPE[pl.type]+' day'}</h2>${pl.workout?'':'<p class=mute>No strength session is planned today, but you can still log one.</p>'}${seg('pickwk',wk,[['A','Workout A'],['B','Workout B']])}
+  <div class=list style="margin:10px 0">${P[wk].map(ex=>{const g=suggest(w,ex,d);return`<div class=li><div><button class=link data-act=info data-v="${esc(ex)}">${esc(ex)}</button><div class=mute style="font-size:14px">${esc(g.msg)}</div></div><b class=num>${g.w!=null?fmt(g.w)+' kg':'–'}</b></div>`}).join('')}</div>
+  <p class=mute style="font-size:14px">${P.sets}×${P.reps} working sets${P.warm?' after 2 warm-up sets':''}, ${Math.round(P.rest/60*10)/10} min rest. Weights are per dumbbell.</p>
+  <button class=primary data-act=start data-v=${wk}>Start workout ${wk}</button></section>`;return h}
+ const exs=[...new Set(s.sets.map(x=>x.ex))];
+ h+=`<div class="row sp"><h2 style="font-size:30px">Strength ${esc(s.wk)}</h2><span class=tag>${s.done?'Finished':'In progress'}</span></div>`;
+ exs.forEach(ex=>{const L=lastEx(w,ex,d),pr=prFor(w,ex,d),g=suggest(w,ex,d);let n=0,m=0;
+  h+=`<section class=card><div class=exh><h3><button class=link data-act=info data-v="${esc(ex)}">${esc(ex)}</button></h3><span class=mute style="font-size:14px">${L?`Last ${sd(L.date)}: ${L.sets.map(x=>fmt(x.w)+'×'+x.r).join(', ')}`:'No history yet'}${pr?` · PR ${fmt(pr.w)} kg`:''}</span></div>
+  ${s.done?'':`<p class=mute style="font-size:14px;margin:0 0 4px">${esc(g.msg)}</p>`}
+  ${s.sets.map((x,i)=>{if(x.ex!==ex)return'';const lab=x.warm?'W'+(++m):String(++n);const isPr=!x.warm&&x.done&&x.w!=null&&x.r>=P.reps&&(!pr||x.w>pr.w);
+   return`<div class="set ${x.done?'done':''} ${x.warm?'warm':''}"><span class=sl>${lab}</span><label class=kg><input type=number inputmode=decimal step=0.5 min=0 max=${P.maxDb} value="${x.w??''}" placeholder="kg" data-chg=setw data-i=${i} aria-label="Set ${lab} weight in kg">kg${isPr?'<span class=pr>PR</span>':''}</label><div class=rep><button data-act=rep data-i=${i} data-v=-1 aria-label="One fewer rep">−</button><b>${x.r}</b><button data-act=rep data-i=${i} data-v=1 aria-label="One more rep">+</button></div><button class=tick data-act=tick data-i=${i} aria-pressed="${!!x.done}" aria-label="Set ${lab} done">✓</button></div>`}).join('')}</section>`});
+ h+=s.done?`<button class=btn data-act=reopen>Reopen session</button>`:`<button class=primary data-act=finish>Finish workout</button>`;
+ h+=`<button class="ghost danger" data-act=discard>${S.confirm==='discard'?'Tap again to delete this session':'Delete session'}</button>`;return h}
+
+const SLOTS=[['B','Breakfast'],['S1','Morning snack'],['L','Lunch'],['S2','Afternoon snack'],['D','Dinner']];
+const mealTimes=()=>Object.assign({},DEF.meals.times,cfg('meals').times||{});
+const daySlots=d=>{const t=mealTimes(),dn=DAYS[wd(d)];return SLOTS.map(([k,l])=>({k,l,t:t[k]||'',m:PLAN[k][dn]})).sort((a,b)=>a.t<b.t?-1:1)};
+function nextSlot(d){if(d!==today())return null;const n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes());const s=daySlots(d);const x=s.find(z=>z.t>=hm)||null;return x&&x.k}
+function vMeals(){const d=S.day,nx=nextSlot(d);if(!S.mOpen||S.mOpen.day!==d)S.mOpen={day:d,[nx||'B']:true};
+ let h=dayNav();
+ daySlots(d).forEach(({k,l,t,m})=>{const[name,ing,steps,sv]=m;
+  h+=`<details class="card meal" data-slot=${k} ${S.mOpen[k]?'open':''}><summary><span class=mt>${esc(t)}</span><span><span class=ml>${l}${k===nx?' · next':''}</span><b>${esc(name)}</b></span></summary>
+  <div class=mb><h3>You'll need</h3><div class=list>${ing.map(([n,a])=>`<div class=li><span>${esc(n)}</span><b style="text-align:right">${esc(a)}</b></div>`).join('')}</div>
+  <h3>Method</h3><ol class=steps>${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+  <h3>Serve</h3><div class=serve><div><span class="tag" style="background:var(--mitch);color:light-dark(#fff,#111)">Mitch</span><p>${esc(sv[0])}</p></div><div><span class="tag" style="background:var(--mason);color:light-dark(#fff,#111)">Mason</span><p>${esc(sv[1])}</p></div></div></div></details>`});
+ h+=`<section class=card><h3>If Mason is still hungry</h3><p>He can have seconds of any part of the meal, or extra toast, a potato, more rice or pasta, a banana, another apple or more yoghurt.</p>
+ <h3 style="margin-top:12px">Measures</h3><p class=mute style="margin:4px 0 0">Mug: a normal 250 ml mug. Handful: what fits in a cupped hand. Matchbox-size: a piece of cheese about the size of a matchbox. Medium potato: about fist-sized. Spoons are ordinary kitchen tablespoons (tbsp) and teaspoons (tsp).</p></section>`;
+ return h}
+function weekStats(w,mon){const P=cfg('prog');let planned=0,done=0,sets=0,mins=0,kc=[],sl=[],en=[];
+ for(let i=0;i<7;i++){const d=addD(mon,i),p=planFor(d),s=S.sessions[did(w,d)];if(p.workout)planned++;if(s&&s.done)done++;if(s)sets+=s.sets.filter(x=>!x.warm&&x.done).length;
+  mins+=sum(cardioFor(w,d),c=>c.min);const dy=S.daily[did(w,d)];if(dy){if(dy.sleep!=null)sl.push(dy.sleep);if(dy.energy)en.push(dy.energy)}}
+ const av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;return{planned,done,sets,mins,kcal:av(kc),sleep:av(sl),energy:av(en)}}
+function vProg(){const w=S.who,P=cfg('prog');let h=seg('psub',S.psub,[['strength','Strength'],['cardio','Cardio'],...(w==='mitch'?[['body','Body']]:[]),['well','Wellbeing'],['week','Weekly']]);
+ if(S.psub==='body'&&w!=='mitch')S.psub='strength';
+ if(S.psub==='strength'){const all=[...new Set([...P.A,...P.B])];const ex=S.exEx&&all.includes(S.exEx)?S.exEx:all[0];
+  const pts=sessFor(w).map(s=>{const ws=s.sets.filter(x=>x.ex===ex&&!x.warm&&x.done&&x.w!=null);return ws.length?{label:sd(s.date),y:Math.max(...ws.map(x=>x.w)),s,ws}:null}).filter(Boolean);
+  h+=`<section class=card><label class=f>Exercise<select data-chg=exsel>${all.map(e=>`<option ${e===ex?'selected':''}>${esc(e)}</option>`).join('')}</select></label><h3 style="margin-top:12px">Top working weight</h3>${line(pts,'kg')}
+  <table style="margin-top:10px"><thead><tr><th>Date</th><th>Sets</th></tr></thead><tbody>${pts.slice(-6).reverse().map(p=>`<tr><td>${esc(sd(p.s.date))}</td><td>${p.ws.map(x=>fmt(x.w)+'×'+x.r).join(', ')}</td></tr>`).join('')||'<tr><td colspan=2 class=mute>No sessions yet</td></tr>'}</tbody></table></section>`;
+  h+=`<section class=card><h3>Personal records</h3><p class=mute style="font-size:14px">Heaviest weight for a full set of ${P.reps}.</p><div class=list>${all.map(e=>{const r=prFor(w,e);return`<div class=li><span>${esc(e)}</span><b class=num>${r?fmt(r.w)+' kg':'–'}</b></div>`}).join('')}</div></section>`}
+ else if(S.psub==='cardio'){const cs=cardioFor(w).sort((a,b)=>a.date<b.date?1:-1);const mon=monday(today());
+  const wk=[];for(let i=7;i>=0;i--){const m=addD(mon,-7*i);wk.push({m,v:sum(cs.filter(c=>c.date>=m&&c.date<addD(m,7)),c=>c.min)})}const mx=Math.max(30,...wk.map(x=>x.v));
+  h+=`<section class=card><h3>Minutes per week</h3>${wk.map(x=>`<div class=hbar><span class=mute>${esc(sd(x.m))}</span><div class=bt><i style="width:${x.v/mx*100}%"></i></div><b class=num>${fmt(x.v)}</b></div>`).join('')}</section>
+  <section class=card><h3>Log activity</h3><p class=mute style="font-size:14px">For ${esc(ld(S.day))}. Leave anything you don't have blank.</p><div class=grid2 style="margin-top:8px"><label class=f>Type<select id=cT><option>Walk</option><option>Cycle</option><option>Swim</option><option>Other</option></select></label><label class=f>Minutes<input id=cM type=number inputmode=decimal></label><label class=f>Distance km<input id=cD type=number inputmode=decimal step=0.01></label><label class=f>Steps<input id=cS type=number inputmode=numeric></label><label class=f>Avg heart rate<input id=cH type=number inputmode=numeric></label></div><button class=primary data-act=addcardio style="margin-top:10px">Save activity</button></section>
+  <section class=card><h3>History</h3><div class=list>${cs.slice(0,15).map(c=>`<div class=li><div>${esc(c.type)} · ${fmt(c.min)} min<div class=mute style="font-size:14px">${esc(ld(c.date))}${c.km!=null?' · '+fmt(c.km)+' km':''}${c.steps!=null?' · '+esc(c.steps)+' steps':''}${c.hr!=null?' · '+esc(c.hr)+' bpm':''}</div></div><button class=x data-act=delcardio data-v="${esc(c.id)}" aria-label="Delete">×</button></div>`).join('')||'<p class=mute>Nothing logged yet.</p>'}</div></section>`}
+ else if(S.psub==='body'){const pr=cfg('profiles').mitch;const bs=Object.values(S.body).filter(Boolean).sort((a,b)=>a.date<b.date?-1:1);const last=bs[bs.length-1];
+  h+=`<section class=card><div class="row sp"><h2>${last?fmt(last.weight)+' kg':fmt(pr.startWeight)+' kg'}</h2><span class=mute>${last&&last.weight!=null?`${fmt(last.weight-pr.startWeight)} kg since start`:'Starting weight'}</span></div>${line([{label:'Start',y:pr.startWeight},...bs.filter(b=>b.weight!=null).map(b=>({label:sd(b.date),y:b.weight}))],'kg')}</section>
+  <section class=card><h3>Log measurements</h3><p class=mute style="font-size:14px">For ${esc(ld(S.day))}. Weigh at the same time of day each week.</p><div class=grid2 style="margin-top:8px">${[['weight','Weight kg'],['waist','Waist cm'],['chest','Chest cm'],['arm','Arm cm'],['thigh','Thigh cm']].map(([k,l])=>`<label class=f>${l}<input id=b_${k} type=number inputmode=decimal step=0.1></label>`).join('')}</div><button class=primary data-act=addbody style="margin-top:10px">Save</button></section>
+  <section class=card><h3>History</h3><table><thead><tr><th>Date</th><th>kg</th><th>Waist</th><th>Chest</th><th>Arm</th><th>Thigh</th><th></th></tr></thead><tbody>${bs.slice().reverse().slice(0,12).map(b=>`<tr><td>${esc(sd(b.date))}</td>${['weight','waist','chest','arm','thigh'].map(k=>`<td class=n>${fmt(b[k])}</td>`).join('')}<td><button class=x data-act=delbody data-v="${esc(b.id)}" aria-label="Delete">×</button></td></tr>`).join('')||'<tr><td colspan=7 class=mute>No entries yet</td></tr>'}</tbody></table>
+  <p class=mute style="font-size:14px">Progress photos aren't stored here, because everyone who can open this page could see them. Keep them in a private album on your phone.</p></section>`}
+ else if(S.psub==='well'){const rows=[];for(let i=13;i>=0;i--){const d=addD(today(),-i),dy=S.daily[did(w,d)]||{};rows.push({d,...dy})}
+  h+=`<section class=card><h3>Last 14 days</h3><table><thead><tr><th>Day</th><th>Sleep</th><th>Energy</th><th>Recovery</th><th>Water</th></tr></thead><tbody>${rows.reverse().map(r=>`<tr><td>${esc(ld(r.d))}</td><td class=n>${r.sleep!=null?fmt(r.sleep)+' h':'–'}</td><td class=n>${r.energy??'–'}</td><td class=n>${r.recovery??'–'}</td><td class=n>${r.water||'–'}</td></tr>`).join('')}</tbody></table></section>`}
+ else{const mon=monday(S.day),a=weekStats(w,mon),b=weekStats(w,addD(mon,-7));const r=(l,x,y,u='')=>`<tr><td>${l}</td><td class=n>${x}${u}</td><td class="n mute">${y}${u}</td></tr>`;
+  const bw=Object.values(S.body).filter(x=>x&&x.weight!=null&&x.date>=mon&&x.date<addD(mon,7)).sort((x,y)=>x.date<y.date?-1:1);
+  h+=`<section class=card><h2>Week of ${esc(sd(mon))}</h2><table><thead><tr><th></th><th style="text-align:right">This week</th><th style="text-align:right">Last week</th></tr></thead><tbody>
+  ${r('Strength sessions',a.done+' / '+a.planned,b.done+' / '+b.planned)}${r('Working sets',a.sets,b.sets)}${r('Cardio',fmt(a.mins),fmt(b.mins),' min')}${r('Average sleep',fmt(a.sleep),fmt(b.sleep),' h')}${r('Average energy',fmt(a.energy),fmt(b.energy))}${w==='mitch'&&bw.length?r('Latest weight',fmt(bw[bw.length-1].weight),'',' kg'):''}
+  </tbody></table></section>`}
+ return h}
+
+function vSet(){const pr=cfg('profiles'),P=cfg('prog'),w=S.who;const curPat=planFor(monday(S.day)).workout==='A'?'A / B / A':'B / A / B';
+ const inp=(c,k,v,l,st='any')=>`<label class=f>${l}<input type=number inputmode=decimal step=${st} value="${v??''}" data-chg=cfg data-c=${c} data-k="${k}"></label>`;
+ let h=`<section class=card><h2>${w==='mitch'?'Mitch':'Mason'}'s profile</h2><div class=grid2 style="margin-top:8px">${inp('profiles',w+'.age',pr[w].age,'Age')}${inp('profiles',w+'.height',pr[w].height,'Height cm')}`;
+ if(w==='mitch')h+=`${inp('profiles','mitch.startWeight',pr.mitch.startWeight,'Starting weight kg')}</div><h3 style="margin-top:14px;font-size:18px">Meal times</h3><div class=grid2 style="margin-top:6px">${SLOTS.map(([k,l])=>`<label class=f>${l}<input type=time value="${esc(mealTimes()[k]||'')}" data-chg=mtime data-k=${k}></label>`).join('')}</div>`;
+ else h+=`</div><p class=mute>Mason is still growing, so his profile has no calorie, weight or body-measurement targets. It tracks strength, activity and recovery. His meals are in Mitch's Meals tab.</p>`;
+ h+=`</section><section class=card><h2>Training</h2><div class=grid2 style="margin-top:8px">${inp('prog','inc.mitch',P.inc.mitch,"Mitch's weight step kg",0.5)}${inp('prog','inc.mason',P.inc.mason,"Mason's weight step kg",0.5)}${inp('prog','maxDb',P.maxDb,'Heaviest dumbbell kg')}${inp('prog','rest',P.rest,'Rest seconds',15)}${inp('prog','sets',P.sets,'Working sets',1)}${inp('prog','reps',P.reps,'Reps per set',1)}</div>
+ <p class=mute style="font-size:14px">The weight step is the smallest jump your dumbbells allow. Until it's set, the app tells you when you're ready to go up but doesn't pick the new weight.</p>
+ <div class="row sp" style="margin-top:8px"><span>Warm-up sets</span><button class=btn data-act=togwarm>${P.warm?'On':'Off'}</button></div>
+ <div class="row sp" style="margin-top:8px"><span>This week runs <b>${curPat}</b></span><button class=btn data-act=flip>Swap</button></div>
+ <h3 style="margin-top:14px;font-size:18px">Walk minutes per day</h3><div class=week style="margin-top:6px">${DAYS.map((d,i)=>`<label class=f style="text-align:center">${d}<input type=number inputmode=numeric value="${P.walk[i]}" data-chg=cfg data-c=prog data-k="walk.${i}" style="padding:6px 2px;text-align:center"></label>`).join('')}</div>
+ ${['A','B'].map(k=>`<label class=f style="margin-top:12px">Workout ${k} (one exercise per line)<textarea rows=4 data-chg=progl data-k=${k}>${esc(P[k].join('\n'))}</textarea></label>`).join('')}</section>`;
+ h+=`<section class=card><h2>Backup</h2><p class=mute>${S.mode==='db'?'Your data is saved in your private online database and syncs between phones signed in to the household account.':'Saving on this device only.'}</p><div class=row><button class=btn data-act=export data-v=json>Download backup (JSON)</button><button class=btn data-act=export data-v=csv>Download sets (CSV)</button></div>
+ ${S.exp?`<label class=f style="margin-top:10px">Copy this and keep it safe<textarea rows=6 readonly id=expT>${esc(S.exp)}</textarea></label><button class=btn data-act=copyexp>Copy</button>`:''}
+ <button class="ghost" data-act=signout style="margin-top:10px">Sign out</button>
+ <label class=f style="margin-top:12px">Restore from a backup (paste JSON)<textarea rows=3 id=impT></textarea></label><button class=btn data-act=import>${S.confirm==='import'?'Tap again to restore (overwrites matching entries)':'Restore'}</button></section>`;
+ return h}
+
+function vLogin(){return`<section class=card style="max-width:440px;margin:6vh auto 0"><h2>Sign in</h2><p class=mute>Use the household account. It keeps your training and meal times in sync between phones.</p>
+ <form id=login style="display:grid;gap:10px"><label class=f>Email<input id=lE type=email autocomplete=username required></label><label class=f>Password<input id=lP type=password autocomplete=${S.signup?'new-password':'current-password'} minlength=8 required></label>
+ <button class=primary type=submit>${S.signup?'Create account':'Sign in'}</button></form>
+ <button class=link data-act=signup style="margin-top:12px">${S.signup?'I already have an account':'First time? Create the household account'}</button>${S.loginMsg?`<p class=callout style="margin-top:12px">${esc(S.loginMsg)}</p>`:''}</section>`}
+function render(){document.body.dataset.who=S.who;document.body.classList.toggle('out',S.auth==='out');
+ if(S.auth==='out'){$('#app').innerHTML=vLogin();return}
+ document.querySelectorAll('.who button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.who));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.tab));
+ if(S.tab==='meals'&&S.who!=='mitch')S.tab='today';const V={today:vToday,train:vTrain,meals:vMeals,prog:vProg,set:vSet}[S.tab]||vToday;
+ try{$('#app').innerHTML=V()}catch(e){console.error(e);$('#app').innerHTML='<section class=card><h2>Something went wrong</h2><p class=mute>Try another tab or reload.</p></section>'}}
+
+/* rest timer */
+const R={end:0,t:null,ac:null};
+function beep(){try{const a=R.ac;if(!a)return;[0,.35,.7].forEach(o=>{const g=a.createGain(),os=a.createOscillator();os.frequency.value=880;os.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime+o);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+o+.25);os.start(a.currentTime+o);os.stop(a.currentTime+o+.3)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
+function startRest(sec){try{R.ac=R.ac||new (window.AudioContext||window.webkitAudioContext)();R.ac.resume&&R.ac.resume()}catch(e){}
+ R.end=Date.now()+sec*1000;$('#rest').hidden=false;clearInterval(R.t);const tk=()=>{const l=Math.max(0,Math.round((R.end-Date.now())/1000));$('#restT').textContent=l?`${Math.floor(l/60)}:${pad(l%60)}`:'Go';if(!l){clearInterval(R.t);beep();setTimeout(()=>{if(Date.now()>=R.end)$('#rest').hidden=true},6000)}};tk();R.t=setInterval(tk,500)}
+
+/* actions */
+const sess=()=>clone(S.sessions[did(S.who,S.day)]);
+const saveSess=s=>{putLater('sessions',did(s.who,s.date),s);render()};
+const editCfg=(id,fn)=>{const o=cfg(id);fn(o);setCfg(id,o);render()};
+const setPath=(o,p,v)=>{const ks=p.split('.');let t=o;ks.slice(0,-1).forEach(k=>{t=t[k]=t[k]??{}});t[ks[ks.length-1]]=v};
+function save(name,text){try{const u=URL.createObjectURL(new Blob([text],{type:name.endsWith('.csv')?'text/csv':'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('Downloaded '+name)}catch(e){S.exp=text;render()}}
+const A={
+ signup:()=>{S.signup=!S.signup;S.loginMsg='';render()},
+ signout:async()=>{flush();await sb.auth.signOut()},
+ who:b=>{flush();S.who=b.dataset.v;S.confirm=null;saveUI();render()},
+ tab:b=>{S.tab=b.dataset.v;S.confirm=null;saveUI();render();scrollTo(0,0)},
+ day:b=>{const v=+b.dataset.v;S.day=v?addD(S.day,v):today();S.confirm=null;render()},
+ psub:b=>{S.psub=b.dataset.v;render()},
+ pickwk:b=>{S.wk[S.day]=b.dataset.v;render()},
+ start:b=>{if(!S.ready)return toast('Still loading — try again in a moment');const s=newSession(S.who,S.day,b.dataset.v);put('sessions',did(S.who,S.day),s);render()},
+ rep:b=>{const s=sess(),x=s.sets[+b.dataset.i];x.r=Math.max(0,Math.min(30,x.r+ +b.dataset.v));saveSess(s)},
+ tick:b=>{const s=sess(),x=s.sets[+b.dataset.i];if(!x.done&&x.w==null)return toast('Enter the weight first');x.done=!x.done;x.at=x.done?Date.now():null;
+  if(x.done&&!x.warm){const left=s.sets.filter(y=>!y.warm&&!y.done).length;if(left)startRest(cfg('prog').rest);else toast('All sets done — finish when ready')}saveSess(s)},
+ finish:()=>{const s=sess();const nd=s.sets.filter(x=>!x.warm&&!x.done).length;s.done=true;s.finished=Date.now();put('sessions',did(s.who,s.date),s);$('#rest').hidden=true;clearInterval(R.t);toast(nd?`Saved with ${nd} set${nd>1?'s':''} not done`:'Workout saved. Good work.');render()},
+ reopen:()=>{const s=sess();s.done=false;saveSess(s)},
+ discard:()=>{if(S.confirm!=='discard'){S.confirm='discard';return render()}S.confirm=null;del('sessions',did(S.who,S.day));render()},
+ info:b=>{const ex=b.dataset.v;$('#sheetIn').innerHTML=`<h2>${esc(ex)}</h2><p>${esc(LIB[ex]||'No instructions yet for this exercise.')}</p><p class=mute>Move slowly and with control. Stop if anything hurts sharply.</p><button class=primary data-act=close>Close</button>`;$('#sheet').hidden=false},
+ close:()=>{$('#sheet').hidden=true},
+ rest30:()=>{R.end+=30000},restskip:()=>{clearInterval(R.t);$('#rest').hidden=true},
+ walk:()=>{const id=uid();if(put('cardio',id,{id,who:S.who,date:S.day,type:'Walk',min:planFor(S.day).walk||10})){toast('Walk logged');render()}},
+ water:b=>{const o=dget();o.water=Math.max(0,(o.water||0)+ +b.dataset.v);dput(o);render()},
+ dayset:b=>{const o=dget(),k=b.dataset.k,v=+b.dataset.v;o[k]=o[k]===v?null:v;dput(o);render()},
+ addcardio:()=>{const m=num($('#cM').value);if(m==null)return toast('Enter the minutes');const id=uid();
+  if(put('cardio',id,{id,who:S.who,date:S.day,type:$('#cT').value,min:m,km:num($('#cD').value),steps:num($('#cS').value),hr:num($('#cH').value)})){toast('Activity saved');render()}},
+ delcardio:b=>{del('cardio',b.dataset.v);render()},
+ addbody:()=>{const o={id:uid(),date:S.day};let any=false;['weight','waist','chest','arm','thigh'].forEach(k=>{o[k]=num($('#b_'+k).value);if(o[k]!=null)any=true});if(!any)return toast('Enter at least one measurement');if(put('body',o.id,o)){toast('Saved');render()}},
+ delbody:b=>{del('body',b.dataset.v);render()},
+ togwarm:()=>editCfg('prog',P=>P.warm=!P.warm),flip:()=>editCfg('prog',P=>P.flip=!P.flip),
+ export:b=>{if(b.dataset.v==='json'){const o={app:'mm-fitness',v:1,exported:new Date().toISOString()};COLLS.forEach(c=>o[c]=S[c]);save(`fitness-backup-${today()}.json`,JSON.stringify(o,null,1))}
+  else{const rows=[['date','person','workout','exercise','warm_up','weight_kg','reps','done']];sessFor('mitch').concat(sessFor('mason')).forEach(s=>s.sets.forEach(x=>rows.push([s.date,s.who,s.wk,x.ex,x.warm?1:0,x.w??'',x.r,x.done?1:0])));
+   save(`fitness-sets-${today()}.csv`,rows.map(r=>r.map(v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(',')).join('\n'))}},
+ copyexp:async()=>{try{await navigator.clipboard.writeText(S.exp);toast('Copied')}catch(e){$('#expT').select();toast('Select all and copy')}},
+ import:async()=>{let o;try{o=JSON.parse($('#impT').value)}catch(e){return toast("That isn't a valid backup")}if(!o||o.app!=='mm-fitness')return toast("That isn't a backup from this app");
+  if(S.confirm!=='import'){S.confirm='import';return render()}S.confirm=null;let n=0;for(const c of COLLS)for(const id in (o[c]||{})){if(put(c,id,o[c][id]))n++;await new Promise(r=>setTimeout(r,40))}toast(`Restored ${n} entries`);render()}
+};
+const C={
+ setw:t=>{const s=sess(),i=+t.dataset.i,x=s.sets[i],old=x.w,v=num(t.value);x.w=v;
+  if(!x.warm){s.sets.forEach((y,j)=>{if(j>i&&y.ex===x.ex&&!y.warm&&!y.done&&(y.w===old||y.w==null))y.w=v});
+   s.sets.forEach(y=>{if(y.ex===x.ex&&y.warm&&!y.done&&y.w==null&&v!=null)y.w=wu(v,y.r===5?.5:.75,S.who)})}
+  if(v!=null&&v>cfg('prog').maxDb)toast(`That's above your ${cfg('prog').maxDb} kg dumbbells`);saveSess(s)},
+ dayf:t=>{const o=dget();o[t.dataset.k]=num(t.value);dput(o)},
+ exsel:t=>{S.exEx=t.value;render()},
+ mtime:t=>editCfg('meals',M=>{M.times=Object.assign(mealTimes(),{[t.dataset.k]:t.value})}),
+ cfg:t=>editCfg(t.dataset.c,o=>setPath(o,t.dataset.k,num(t.value))),
+ progl:t=>{const l=t.value.split('\n').map(x=>x.trim()).filter(Boolean);if(!l.length)return toast('Keep at least one exercise');editCfg('prog',P=>P[t.dataset.k]=l)}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&A[b.dataset.act]){A[b.dataset.act](b,e)}else if(e.target.id==='sheet')$('#sheet').hidden=true});
+document.addEventListener('change',e=>{const t=e.target.closest('[data-chg]');if(t&&C[t.dataset.chg])C[t.dataset.chg](t)});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('meal')&&S.mOpen)S.mOpen[d.dataset.slot]=d.open},true);
+document.addEventListener('submit',async e=>{if(e.target.id!=='login')return;e.preventDefault();const email=$('#lE').value.trim(),password=$('#lP').value;
+ S.loginMsg='';const btn=e.target.querySelector('button');btn.disabled=true;
+ const r=S.signup?await sb.auth.signUp({email,password,options:{emailRedirectTo:location.href.split('#')[0]}}):await sb.auth.signInWithPassword({email,password});
+ btn.disabled=false;if(r.error){S.loginMsg=r.error.message;return render()}
+ if(!r.data.session){S.loginMsg='Check your email and tap the confirmation link, then sign in here.';S.signup=false;return render()}
+ me=r.data.session.user.id;startData()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sheet').hidden=true});
+render();boot();
+}
+</script>
+</body>
+</html>

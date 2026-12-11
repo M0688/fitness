@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mitch and Mason Fitness</title>
 <meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#141615">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="M&amp;M Fitness">
 <meta name="claude:search" content="A shared home strength-training tracker and daily meal schedule for two people. Log 3×5 dumbbell sets with a rest timer and suggested weight increases, walks, water, sleep and body weight, and see each day's meals with times, portions for each person and simple cooking steps. Mobile-first gym logbook with a profile switcher, graphs and data export.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -422,6 +428,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='login')return;e.p
  me=r.data.session.user.id;startData()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sheet').hidden=true});
 render();boot();
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
 }
 </script>
 </body>
